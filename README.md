@@ -40,13 +40,23 @@ npx expo export --platform ios --platform android   # confirms both bundles buil
 
 ## Test builds (no Mac needed)
 
-Builds run on Expo's cloud (EAS). You need an Expo account plus Apple Developer and Google Play Console organization accounts.
+Builds run on Expo's cloud (EAS) and are started from GitHub Actions. Nobody needs Xcode or Android Studio.
 
-```bash
-npx eas-cli@latest login
-npx eas-cli@latest build --profile preview --platform all   # internal test build
-npx eas-cli@latest submit --platform ios                    # to TestFlight
-```
+**One-time setup**
+1. Create an Expo account at expo.dev. Go to Account settings, then Access tokens, and create a token.
+2. In this GitHub repo, go to Settings, then Secrets and variables, then Actions, then New repository secret. Name it `EXPO_TOKEN` and paste the token. Don't paste it anywhere else.
+3. **First build, done once on any computer with Node 22.** EAS can't create the Android signing key in CI, so the very first build has to be run by hand:
+   ```bash
+   git clone https://github.com/munchspace/tradeway-mobile && cd tradeway-mobile && npm ci
+   npx eas-cli@latest login
+   npx eas-cli@latest build --profile preview --platform android   # answer "Generate new keystore"
+   ```
+   EAS keeps the key on its servers. Every later build runs from GitHub with no questions.
+4. iOS: once the Apple Developer organization account is active, run the same command with `--platform ios` once and sign in to Apple when it asks. After that, use "Run workflow" → `ios` in GitHub Actions.
+
+**Every day**
+- Each push to `main` runs **Checks** (typecheck, lint, both bundles) and starts an **Android test build**. The build link appears in the Actions log and on expo.dev; testers install the APK from that link.
+- For iOS, or to rebuild by hand: Actions → "Test build (EAS)" → Run workflow. This works from a phone browser too.
 
 Bundle ID / package: `io.munchspace.tradeway`. Change it before the first store build if the licensed entity needs a different one.
 
