@@ -1,56 +1,57 @@
-# Welcome to your Expo app 👋
+# Tradeway mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The Tradeway customer app for iOS and Android, built with Expo (React Native, TypeScript, Expo Router).
 
-## Get started
+- **Backend:** the same Lovable Cloud (Supabase) project as the web app, [munchspace/tradeway-global-accounts](https://github.com/munchspace/tradeway-global-accounts). The app only calls the existing ledger RPCs and reads tables under row-level security. It holds no business logic that moves money.
+- **Designs:** Figma "Tradeway Mobile App", screens 01–27.
+- **Staff tools** (treasury, dealing, compliance, operations) stay on the web app. They are not in this app.
 
-1. Install dependencies
+## What's in this build (v0.1)
 
-   ```bash
-   npm install
-   ```
+| Area | Status |
+|---|---|
+| Sign in / create account | ✅ email + password; session kept in the Keychain or Keystore |
+| Face ID / fingerprint | ✅ unlocks the app (re-locks after 1 min in the background); every payment, conversion and card freeze asks for it |
+| Home | ✅ total in USD, balance per currency, recent activity |
+| Pay | ✅ beneficiary list with search and country filter, send in the account's currency, SWIFT SHA/OUR, fee preview |
+| Receipt | ✅ after every payout; share as text |
+| Convert | ✅ live quote with a hold timer, then execute |
+| Cards | ✅ view and freeze or unfreeze (no card number or CVV is ever fetched) |
+| Profile | ✅ verification status, Face ID toggle, sign out |
 
-2. Start the app
+Next: in-app KYC/KYB with Smile ID (screens 07–16, 08G–14G), add beneficiary, invoice upload for payments over $10,000, telex view, notifications, business accounts and approvals (after Lovable ships `docs/specs/business-accounts-kyb.md` in the web repo).
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+npm install
+npx expo start        # scan the QR code with Expo Go on your phone
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+`.env` holds the public Supabase URL and publishable key, the same ones the web app ships. No secrets go in this repo.
 
-### Other setup steps
+## Checks
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npm run typecheck
+npm run lint
+npx expo export --platform ios --platform android   # confirms both bundles build
+```
 
-## Learn more
+## Test builds (no Mac needed)
 
-To learn more about developing your project with Expo, look at the following resources:
+Builds run on Expo's cloud (EAS). You need an Expo account plus Apple Developer and Google Play Console organization accounts.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest build --profile preview --platform all   # internal test build
+npx eas-cli@latest submit --platform ios                    # to TestFlight
+```
 
-## Join the community
+Bundle ID / package: `io.munchspace.tradeway`. Change it before the first store build if the licensed entity needs a different one.
 
-Join our community of developers creating universal apps.
+## Rules
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Never fetch `payouts.mid_rate`, `payouts.spread_bps`, `cards.pan` or `cards.cvv` in this app. Customers don't see spreads, and card secrets need a separate verified reveal.
+- Money only moves through server RPCs (`create_payout`, `create_fx_quote`, `execute_conversion`, `set_card_status`). The app never calculates a balance it relies on.
+- Keep `src/lib/database.types.ts` in step with the web repo's `src/integrations/supabase/types.ts`.

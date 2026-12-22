@@ -81,3 +81,10 @@ If an Expo tool, skill, or doc leaves you guessing, forces a workaround, or give
 Never include secrets or personal data. Show the user the message and get their consent before sending. If they decline, do not ask again this session.
 
 <!-- END EXPO AGENT CLI MANAGED BLOCK -->
+
+## Tradeway rules
+
+- Backend is the web app's Lovable Cloud project (munchspace/tradeway-global-accounts). Schema and RPC changes go through Lovable there, never from this repo.
+- Money moves only through server RPCs. Never select `payouts.mid_rate`, `payouts.spread_bps`, `cards.pan` or `cards.cvv`.
+- Ask for biometrics (`useAuth().confirm`) before any payout, conversion or card status change.
+- Design tokens live in `src/lib/theme.ts` and match the Figma "Tradeway" variables. Burnt orange (`colors.cta`) is only for the main action on a screen.
