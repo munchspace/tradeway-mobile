@@ -6,7 +6,7 @@ The Tradeway customer app for iOS and Android, built with Expo (React Native, Ty
 - **Designs:** Figma "Tradeway Mobile App", screens 01–27.
 - **Staff tools** (treasury, dealing, compliance, operations) stay on the web app. They are not in this app.
 
-## What's in this build (v0.1)
+## What's in this build (v0.1, first test build 23 Dec 2026)
 
 | Area | Status |
 |---|---|
