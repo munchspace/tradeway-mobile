@@ -42,17 +42,14 @@ npx expo export --platform ios --platform android   # confirms both bundles buil
 
 Builds run on Expo's cloud (EAS) and are started from GitHub Actions. Nobody needs Xcode or Android Studio.
 
-**One-time setup**
+**One-time setup (2 minutes, works from a phone)**
 1. Create an Expo account at expo.dev. Go to Account settings, then Access tokens, and create a token.
 2. In this GitHub repo, go to Settings, then Secrets and variables, then Actions, then New repository secret. Name it `EXPO_TOKEN` and paste the token. Don't paste it anywhere else.
-3. **First build, done once on any computer with Node 22.** EAS can't create the Android signing key in CI, so the very first build has to be run by hand:
-   ```bash
-   git clone https://github.com/munchspace/tradeway-mobile && cd tradeway-mobile && npm ci
-   npx eas-cli@latest login
-   npx eas-cli@latest build --profile preview --platform android   # answer "Generate new keystore"
-   ```
-   EAS keeps the key on its servers. Every later build runs from GitHub with no questions.
-4. iOS: once the Apple Developer organization account is active, run the same command with `--platform ios` once and sign in to Apple when it asks. After that, use "Run workflow" → `ios` in GitHub Actions.
+3. Run the first build: Actions → "Test build (EAS)" → Run workflow → `android`.
+
+Android test builds are signed with the test-only key in `credentials/`, so nobody has to run EAS on a computer. Test builds install as **Tradeway (test)** (`io.munchspace.tradeway.preview`), next to the future store app.
+
+iOS: once the Apple Developer organization account is active, someone has to run `npx eas-cli@latest build --profile preview --platform ios` once on a computer and sign in to Apple. After that, use Run workflow → `ios`.
 
 **Every day**
 - Each push to `main` runs **Checks** (typecheck, lint, both bundles) and starts an **Android test build**. The build link appears in the Actions log and on expo.dev; testers install the APK from that link.
