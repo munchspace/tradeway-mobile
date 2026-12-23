@@ -9,4 +9,3 @@ module.exports = ({ config }) => {
     android: { ...config.android, package: 'io.munchspace.tradeway.preview' },
   };
 };
-
